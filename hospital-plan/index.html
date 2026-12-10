@@ -55,6 +55,14 @@ footer p+p{margin-top:8px}
 @media (min-width:600px){h1{font-size:30px}}
 #lead{margin-top:8px}
 </style>
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1732329931791831');
+fbq('track','PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1732329931791831&ev=PageView&noscript=1"/></noscript>
+<!-- End Meta Pixel -->
 </head>
 <body>
 
@@ -209,6 +217,7 @@ $("lead").addEventListener("submit", async e => {
   try {
     if (CONFIG.LEAD_ENDPOINT) {
       await fetch(CONFIG.LEAD_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(lead) });
+      if (window.fbq) fbq("track", "Lead", { content_name: "Hospital Plan Calculator" });
     } else if (CONFIG.WHATSAPP_NUMBER) {
       const msg = "Hi, I used the hospital plan calculator and would like to learn more.\n" +
         "Name: " + lead.name + "\nMobile: " + lead.phone + "\nBest time: " + lead.bestTime + "\n" +
@@ -222,6 +231,7 @@ $("lead").addEventListener("submit", async e => {
       $("thanks").innerHTML = '<b>Almost done.</b> Tap the button to send your details to us on WhatsApp.' +
         '<a class="btn" id="wa" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + href + '">Send on WhatsApp</a>';
       $("thanks").classList.add("on");
+      if (window.fbq) fbq("track", "Lead", { content_name: "Hospital Plan Calculator" });
       return;
     } else {
       throw new Error("Lead capture is not set up. Add WHATSAPP_NUMBER or LEAD_ENDPOINT in CONFIG.");
