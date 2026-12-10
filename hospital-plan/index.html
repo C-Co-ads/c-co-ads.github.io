@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#15213D">
+<title>Private Hospital Plan Cost Calculator</title>
+<style>
+:root{--navy:#15213D;--teal:#177F8C;--sky:#E4F1F6;--sky2:#CFE6EE;--bg:#F6FAFC;--line:#D3E0E6;--muted:#546074;--orange:#FF6B2C;--orange-d:#E85A1C;--warn:#FFF3E8;--warnline:#B3470E;--ok:#E6F5EE;--okline:#0B7A5E}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--navy);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 40px}
+header{background:linear-gradient(180deg,var(--sky) 0%,var(--bg) 100%);padding:28px 16px 18px}
+header .in{max-width:560px;margin:0 auto}
+.tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--teal);text-transform:uppercase}
+h1{font-size:26px;line-height:1.2;margin:8px 0 8px;font-weight:800}
+.lead{font-size:16px;color:var(--teal);font-weight:600}
+.sub{font-size:14.5px;color:var(--muted);margin-top:8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:16px;box-shadow:0 1px 2px rgba(21,33,61,.04)}
+.card h2{font-size:18px;margin-bottom:12px}
+label{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
+label:first-of-type{margin-top:0}
+.hint{font-size:12.5px;color:var(--muted);font-weight:400;margin-top:4px;display:block}
+input,select{width:100%;font:inherit;font-size:17px;padding:13px 12px;border:1.5px solid #B7C6CE;border-radius:10px;background:#fff;color:var(--navy);appearance:none;-webkit-appearance:none}
+input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox}
+select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M1 1l6 6 6-6' fill='none' stroke='%2315213D' stroke-width='2'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+input:focus,select:focus{outline:3px solid #9CD0DB;border-color:var(--teal)}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.row .narrow{flex:0 0 38%}
+.btn{display:block;width:100%;font:inherit;font-size:18px;font-weight:800;color:#fff;background:var(--orange);border:0;border-radius:999px;padding:15px 18px;margin-top:18px;cursor:pointer;box-shadow:0 4px 10px rgba(255,107,44,.35)}
+.btn:hover{background:var(--orange-d)}.btn:disabled{opacity:.6;cursor:default}
+.err{color:#A33A06;font-size:14px;font-weight:600;margin-top:12px;display:none}
+.err.on{display:block}
+#result{display:none}#result.on{display:block}
+.big{font-size:36px;font-weight:800;line-height:1.1;color:var(--okline);margin:4px 0}
+.big.neutral{color:var(--navy);font-size:28px}
+.kicker{font-size:14px;font-weight:700;color:var(--muted)}
+.bars{margin:16px 0 4px}
+.bar{margin-top:10px}
+.bar .t{display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:5px}
+.bar .b{height:30px;border-radius:8px;min-width:6px}
+.b.now{background:var(--navy)}.b.new{background:var(--teal)}
+.note-ok{background:var(--ok);border:1px solid #BCE0CF;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14.5px}
+.warn{background:var(--warn);border:1px solid #F0C9A8;border-left:6px solid var(--warnline);border-radius:12px;padding:14px 14px 12px;margin-top:16px}
+.warn h3{font-size:16px;margin-bottom:8px}
+.warn ul{margin-left:18px;font-size:14.5px}.warn li{margin-top:7px}
+.small{font-size:12.5px;color:var(--muted);margin-top:12px;line-height:1.5}
+.divider{height:1px;background:var(--line);margin:20px 0 4px}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:13.5px;font-weight:400}
+.check input{width:22px;height:22px;flex:0 0 22px;margin-top:1px;padding:0;accent-color:var(--teal)}
+.thanks{display:none;background:var(--ok);border:1px solid #BCE0CF;border-radius:12px;padding:16px;margin-top:14px;font-size:15.5px}
+.thanks.on{display:block}
+footer{margin-top:22px;font-size:12px;color:var(--muted);line-height:1.55}
+footer p+p{margin-top:8px}
+@media (min-width:600px){h1{font-size:30px}}
+#lead{margin-top:8px}
+</style>
+</head>
+<body>
+
+<header><div class="in">
+  <span class="tag">Free hospital plan calculator</span>
+  <h1>Paying more than you need to for your private hospital plan?</h1>
+  <p class="lead">There may be a lower-cost option.</p>
+  <p class="sub">Tell us what you pay in cash today. We'll show an estimate of what a lower-cost option could cost you. Takes about a minute.</p>
+</div></header>
+
+<main class="wrap">
+
+<section class="card" aria-labelledby="h-in">
+  <h2 id="h-in">Your current plan</h2>
+  <form id="calc" novalidate autocomplete="off">
+    <label for="insurer">Which insurer is your hospital plan with?</label>
+    <select id="insurer">
+      <option value="">Choose one</option>
+      <option>AIA</option><option>Great Eastern</option><option>HSBC Life</option><option>Income</option>
+      <option>Prudential</option><option>Raffles Health Insurance</option><option>Singlife</option><option>Not sure</option>
+    </select>
+
+    <label for="age">Your age (last birthday)</label>
+    <input id="age" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="e.g. 40">
+
+    <label for="amt">How much cash do you pay for it?
+      <span class="hint">Your hospital plan and rider, from your own pocket. Not what MediSave pays. Check your GIRO, card or bank statement, or your insurer's renewal notice.</span></label>
+    <div class="row">
+      <input id="amt" type="text" inputmode="decimal" placeholder="e.g. 2,400">
+      <select id="per" class="narrow" aria-label="Paid per"><option value="1">per year</option><option value="12">per month</option></select>
+    </div>
+
+    <label for="ms">Do you use MediSave for your hospital plan?</label>
+    <select id="ms">
+      <option value="0">Yes. I only pay the cash balance</option>
+      <option value="1">No. I pay everything in cash</option>
+    </select>
+
+    <button class="btn" type="submit" id="go">Calculate what I could pay</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+</section>
+
+<section id="result" aria-live="polite">
+  <div class="card" id="out"></div>
+
+  <div class="card" id="leadcard">
+    <h2 id="lead-h">Want the details?</h2>
+    <p style="font-size:15px">Leave your name and mobile number and we'll contact you to go through the details. No obligation.</p>
+    <form id="lead" novalidate autocomplete="on">
+      <label for="name">Your name</label>
+      <input id="name" type="text" autocomplete="name" maxlength="60">
+      <label for="phone">Mobile number</label>
+      <input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="18" placeholder="e.g. 9123 4567">
+      <label for="when">Best time to reach you (optional)</label>
+      <select id="when"><option value="">Anytime</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select>
+      <div class="check"><input id="consent" type="checkbox"><label for="consent" style="margin:0;font-weight:400">I agree to be contacted by call or WhatsApp about my estimate. My details are used only for this and are not sold or shared. <a href="https://s3.privyr.com/privacy/privacy-policy.html?d=eyJlbWFpbCI6Im11bnpvbmdAZ21haWwuY29tIiwiY29tcGFueSI6IkMgJiBDbyIsImdlbl9hdCI6IjIwMjYtMTItMDFUMTI6MTQ6NTUuMTY1WiJ9" target="_blank" rel="noopener" style="color:inherit">Privacy policy</a></label></div>
+      <button class="btn" type="submit" id="send">Learn more</button>
+      <p class="err" id="lerr" role="alert"></p>
+    </form>
+    <div class="thanks" id="thanks"><b>Thank you.</b> We'll be in touch soon.</div>
+  </div>
+</section>
+
+<footer>
+  <p><b>Important:</b> This calculator gives an illustration only. It is not a quotation, a recommendation or financial advice, and it compares cash premiums only.</p>
+</footer>
+</main>
+
+<script>
+/* ===== Set these before you publish ===== */
+const CONFIG = {
+  WHATSAPP_NUMBER: "6590708143",  /* Your WhatsApp number with country code, no + or spaces, e.g. 6591234567 */
+  LEAD_ENDPOINT: "https://script.google.com/macros/s/AKfycbwbYUvl00PaQGuL6AmJepkEdw9FSNPJKxLWp-WCxTmGCxaQ3ZG3rrjJz0EXskxx84UX/exec"     /* Optional. A web address that receives each lead (e.g. Google Apps Script). Used before WhatsApp. */
+};
+
+/* Estimated yearly cash for the lower-cost option, by age next birthday: [after MediSave, all cash]
+   Source: PRUShield_Premiums_Age0-80_Care.xlsx (rates from 1 May 2026, incl. 9% GST). Entry stops at age next birthday 75. */
+const TAB = {"1": [332, 832], "2": [330, 830], "3": [329, 829], "4": [325, 825], "5": [318, 818], "6": [308, 805], "7": [298, 791], "8": [287, 775], "9": [276, 760], "10": [265, 737], "11": [260, 732], "12": [261, 733], "13": [262, 741], "14": [263, 742], "15": [264, 743], "16": [265, 744], "17": [266, 745], "18": [267, 746], "19": [268, 768], "20": [269, 769], "21": [273, 868], "22": [278, 873], "23": [282, 877], "24": [284, 879], "25": [286, 881], "26": [295, 890], "27": [297, 892], "28": [300, 895], "29": [303, 898], "30": [306, 901], "31": [436, 1239], "32": [474, 1277], "33": [499, 1302], "34": [507, 1310], "35": [515, 1318], "36": [533, 1336], "37": [550, 1353], "38": [564, 1367], "39": [584, 1387], "40": [610, 1413], "41": [733, 1970], "42": [807, 2044], "43": [863, 2100], "44": [901, 2138], "45": [930, 2167], "46": [947, 2184], "47": [965, 2202], "48": [985, 2222], "49": [1007, 2244], "50": [1042, 2279], "51": [1565, 3068], "52": [1708, 3211], "53": [1840, 3343], "54": [1966, 3469], "55": [2097, 3600], "56": [2263, 3766], "57": [2443, 3946], "58": [2570, 4073], "59": [2686, 4189], "60": [2842, 4345], "61": [3418, 5149], "62": [3574, 5305], "63": [3751, 5482], "64": [3912, 5643], "65": [4040, 5771], "66": [5001, 6927], "67": [5396, 7322], "68": [5652, 7578], "69": [5878, 7804], "70": [6093, 8019], "71": [6551, 9094], "72": [6909, 9452], "73": [7136, 9679], "74": [7483, 10199], "75": [8151, 10867]};
+
+const $ = id => document.getElementById(id);
+const sgd = v => "S$" + Math.round(v).toLocaleString("en-SG");
+const num = s => { const n = parseFloat(String(s).replace(/[^0-9.]/g, "")); return isFinite(n) ? n : NaN; };
+let last = null;
+
+
+function compute() {
+  const ageRaw = $("age").value.trim(), amtRaw = $("amt").value.trim();
+  const age = Number(ageRaw), amt = num(amtRaw);
+  if (!$("insurer").value) return { err: "Please choose your insurer." };
+  if (ageRaw === "" || !Number.isInteger(age) || age < 0 || age > 74) return { err: "Enter your age as a whole number from 0 to 74." };
+  if (!(amt > 0)) return { err: "Enter the cash you pay for your hospital plan." };
+  const perYear = amt * Number($("per").value);
+  const row = TAB[age + 1];
+  const option = $("ms").value === "1" ? row[1] : row[0];
+  return { age, insurer: $("insurer").value, entered: amt, enteredPer: Number($("per").value)===12 ? "per month" : "per year", perYear, option, ms: $("ms").value === "1" ? "all cash" : "MediSave used", diff: perYear - option };
+}
+
+function show(r) {
+  const unitWarn = r.perYear < 150
+    ? '<div class="note-ok" style="background:#FFF3E8;border-color:#F0C9A8">Your figure looks low for a year. If you entered a monthly amount, switch to "per month" and recalculate.</div>' : "";
+  const bars = (() => {
+    const max = Math.max(r.perYear, r.option);
+    const w = v => Math.max(6, Math.round(v / max * 100));
+    return '<div class="bars">' +
+      '<div class="bar"><div class="t"><span>What you pay today</span><span>' + sgd(r.perYear) + ' a year</span></div><div class="b now" style="width:' + w(r.perYear) + '%"></div></div>' +
+      '<div class="bar"><div class="t"><span>Lower-cost option (estimate)</span><span>' + sgd(r.option) + ' a year</span></div><div class="b new" style="width:' + w(r.option) + '%"></div></div></div>';
+  })();
+  let head;
+  if (r.diff >= 1) {
+    head = '<div class="kicker">You could pay about</div><div class="big">' + sgd(r.diff) + ' less a year</div>' +
+      '<div class="kicker">in cash, roughly ' + sgd(r.diff / 12) + ' a month</div>';
+  } else {
+    head = '<div class="kicker">On these figures</div><div class="big neutral">No cash saving found</div>' +
+      '<div class="kicker">Your cash outlay today is about the same as, or lower than, this option.</div>';
+  }
+  $("out").innerHTML = '<h2>Your estimate</h2>' + unitWarn + head + bars +
+    '<p class="small">Cash outlay only, ' + (r.ms === "all cash" ? "paying everything in cash" : "after MediSave pays what it can") + '. Based on age next birthday ' + (r.age + 1) + '. It does not compare benefits, or what you would pay when you claim. We will go through the differences with you on the call.</p>';
+  $("lead-h").textContent = r.diff >= 1 ? "Want the details?" : "Want a second opinion?";
+  $("result").classList.add("on");
+  $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+$("calc").addEventListener("submit", e => {
+  e.preventDefault();
+  const r = compute(), err = $("err");
+  if (r.err) { err.textContent = r.err; err.classList.add("on"); $("result").classList.remove("on"); last = null; return; }
+  err.classList.remove("on"); last = r; show(r);
+});
+["insurer", "age", "amt", "per", "ms"].forEach(id => $(id).addEventListener("input", () => { if (last) { $("result").classList.remove("on"); last = null; } }));
+
+function cleanPhone(p) { return p.replace(/[^0-9]/g, "").replace(/^65(?=[3689]\d{7}$)/, ""); }
+
+$("lead").addEventListener("submit", async e => {
+  e.preventDefault();
+  const le = $("lerr"); le.classList.remove("on");
+  const fail = m => { le.textContent = m; le.classList.add("on"); };
+  if (!last) return fail("Please calculate your estimate first.");
+  const name = $("name").value.trim(), phone = cleanPhone($("phone").value);
+  if (name.length < 2) return fail("Please enter your name.");
+  if (!/^[3689]\d{7}$/.test(phone)) return fail("Enter a valid 8-digit Singapore mobile number.");
+  if (!$("consent").checked) return fail("Please tick the box so we can contact you.");
+
+  const lead = {
+    name, phone: "+65" + phone, bestTime: $("when").value || "Anytime",
+    insurer: last.insurer, age: last.age, amountEntered: last.entered, enteredPer: last.enteredPer, cashPaidPerYear: Math.round(last.perYear),
+    paymentBasis: last.ms, estimatedOptionPerYear: Math.round(last.option),
+    estimatedSavingPerYear: Math.round(last.diff), submittedAt: new Date().toISOString(),
+    page: location.href.split("#")[0]
+  };
+  const btn = $("send"); btn.disabled = true; btn.textContent = "Sending...";
+  try {
+    if (CONFIG.LEAD_ENDPOINT) {
+      await fetch(CONFIG.LEAD_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(lead) });
+    } else if (CONFIG.WHATSAPP_NUMBER) {
+      const msg = "Hi, I used the hospital plan calculator and would like to learn more.\n" +
+        "Name: " + lead.name + "\nMobile: " + lead.phone + "\nBest time: " + lead.bestTime + "\n" +
+        "Current insurer: " + lead.insurer + "\nAge: " + lead.age + "\n" +
+        "Cash I pay now: " + sgd(lead.amountEntered) + " " + lead.enteredPer + " (about " + sgd(lead.cashPaidPerYear) + " a year)\n" +
+        "Paying by: " + lead.paymentBasis + "\n" +
+        "Calculator estimate for lower-cost option: " + sgd(lead.estimatedOptionPerYear) + " a year\n" +
+        "Estimated cash difference: " + (lead.estimatedSavingPerYear >= 1 ? sgd(lead.estimatedSavingPerYear) + " less a year" : "no cash saving found");
+      const href = "https://wa.me/" + CONFIG.WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg);
+      $("lead").style.display = "none";
+      $("thanks").innerHTML = '<b>Almost done.</b> Tap the button to send your details to us on WhatsApp.' +
+        '<a class="btn" id="wa" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' + href + '">Send on WhatsApp</a>';
+      $("thanks").classList.add("on");
+      return;
+    } else {
+      throw new Error("Lead capture is not set up. Add WHATSAPP_NUMBER or LEAD_ENDPOINT in CONFIG.");
+    }
+    $("lead").style.display = "none"; $("thanks").classList.add("on");
+  } catch (x) {
+    console.error(x);
+    btn.disabled = false; btn.textContent = "Learn more";
+    fail("Sorry, something went wrong. Please try again in a moment.");
+  }
+});
+</script>
+</body>
+</html>
