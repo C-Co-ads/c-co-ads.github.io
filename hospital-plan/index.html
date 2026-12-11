@@ -95,12 +95,6 @@ fbq('track','PageView');
       <select id="per" class="narrow" aria-label="Paid per"><option value="1">per year</option><option value="12">per month</option></select>
     </div>
 
-    <label for="ms">Do you use MediSave for your hospital plan?</label>
-    <select id="ms">
-      <option value="0">Yes. I only pay the cash balance</option>
-      <option value="1">No. I pay everything in cash</option>
-    </select>
-
     <button class="btn" type="submit" id="go">Calculate what I could pay</button>
     <p class="err" id="err" role="alert"></p>
   </form>
@@ -157,8 +151,8 @@ function compute() {
   if (!(amt > 0)) return { err: "Enter the cash you pay for your hospital plan." };
   const perYear = amt * Number($("per").value);
   const row = TAB[age + 1];
-  const option = $("ms").value === "1" ? row[1] : row[0];
-  return { age, insurer: $("insurer").value, entered: amt, enteredPer: Number($("per").value)===12 ? "per month" : "per year", perYear, option, ms: $("ms").value === "1" ? "all cash" : "MediSave used", diff: perYear - option };
+  const option = row[0]; /* cash outlay after MediSave */
+  return { age, insurer: $("insurer").value, entered: amt, enteredPer: Number($("per").value)===12 ? "per month" : "per year", perYear, option, diff: perYear - option };
 }
 
 function show(r) {
@@ -180,7 +174,7 @@ function show(r) {
       '<div class="kicker">Your cash outlay today is about the same as, or lower than, this option.</div>';
   }
   $("out").innerHTML = '<h2>Your estimate</h2>' + unitWarn + head + bars +
-    '<p class="small">Cash outlay only, ' + (r.ms === "all cash" ? "paying everything in cash" : "after MediSave pays what it can") + '. Based on age next birthday ' + (r.age + 1) + '. It does not compare benefits, or what you would pay when you claim. We will go through the differences with you on the call.</p>';
+    '<p class="small">Cash outlay only. Based on age next birthday ' + (r.age + 1) + '. It does not compare benefits, or what you would pay when you claim. We will go through the differences with you on the call.</p>';
   $("lead-h").textContent = r.diff >= 1 ? "Want the details?" : "Want a second opinion?";
   $("result").classList.add("on");
   $("result").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -192,7 +186,7 @@ $("calc").addEventListener("submit", e => {
   if (r.err) { err.textContent = r.err; err.classList.add("on"); $("result").classList.remove("on"); last = null; return; }
   err.classList.remove("on"); last = r; show(r);
 });
-["insurer", "age", "amt", "per", "ms"].forEach(id => $(id).addEventListener("input", () => { if (last) { $("result").classList.remove("on"); last = null; } }));
+["insurer", "age", "amt", "per"].forEach(id => $(id).addEventListener("input", () => { if (last) { $("result").classList.remove("on"); last = null; } }));
 
 function cleanPhone(p) { return p.replace(/[^0-9]/g, "").replace(/^65(?=[3689]\d{7}$)/, ""); }
 
@@ -209,8 +203,11 @@ $("lead").addEventListener("submit", async e => {
   const lead = {
     name, phone: "+65" + phone, bestTime: $("when").value || "Anytime",
     insurer: last.insurer, age: last.age, amountEntered: last.entered, enteredPer: last.enteredPer, cashPaidPerYear: Math.round(last.perYear),
-    paymentBasis: last.ms, estimatedOptionPerYear: Math.round(last.option),
-    estimatedSavingPerYear: Math.round(last.diff), submittedAt: new Date().toISOString(),
+    estimatedOptionPerYear: Math.round(last.option),
+    estimatedSavingPerYear: Math.round(last.diff),
+    shownToday: sgd(last.perYear) + " a year",
+    shownOption: sgd(last.option) + " a year",
+    shownResult: last.diff >= 1 ? sgd(last.diff) + " less a year in cash (roughly " + sgd(last.diff / 12) + " a month)" : "No cash saving found", submittedAt: new Date().toISOString(),
     page: location.href.split("#")[0]
   };
   const btn = $("send"); btn.disabled = true; btn.textContent = "Sending...";
@@ -223,7 +220,6 @@ $("lead").addEventListener("submit", async e => {
         "Name: " + lead.name + "\nMobile: " + lead.phone + "\nBest time: " + lead.bestTime + "\n" +
         "Current insurer: " + lead.insurer + "\nAge: " + lead.age + "\n" +
         "Cash I pay now: " + sgd(lead.amountEntered) + " " + lead.enteredPer + " (about " + sgd(lead.cashPaidPerYear) + " a year)\n" +
-        "Paying by: " + lead.paymentBasis + "\n" +
         "Calculator estimate for lower-cost option: " + sgd(lead.estimatedOptionPerYear) + " a year\n" +
         "Estimated cash difference: " + (lead.estimatedSavingPerYear >= 1 ? sgd(lead.estimatedSavingPerYear) + " less a year" : "no cash saving found");
       const href = "https://wa.me/" + CONFIG.WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg);
