@@ -142,6 +142,18 @@ const sgd = v => "S$" + Math.round(v).toLocaleString("en-SG");
 const num = s => { const n = parseFloat(String(s).replace(/[^0-9.]/g, "")); return isFinite(n) ? n : NaN; };
 let last = null;
 
+/* ===== Step tracking (anonymous counts only, sent to the Meta pixel) ===== */
+const _fired = {};
+function step(name, params) {
+  if (_fired[name]) return; _fired[name] = 1;
+  try { if (window.fbq) fbq("trackCustom", name, Object.assign({ content_name: "Hospital Plan Calculator" }, params || {})); } catch (x) {}
+}
+["insurer", "age", "amt", "per"].forEach(id => $(id).addEventListener("focus", () => step("Calc1_Started"), { once: true }));
+$("insurer").addEventListener("change", () => { if ($("insurer").value) step("Calc2_InsurerChosen", { insurer: $("insurer").value }); });
+$("age").addEventListener("change", () => { if ($("age").value.trim()) step("Calc3_AgeEntered"); });
+$("amt").addEventListener("change", () => { if ($("amt").value.trim()) step("Calc4_AmountEntered"); });
+["name", "phone"].forEach(id => $(id).addEventListener("focus", () => step("Calc7_ContactStarted"), { once: true }));
+
 
 function compute() {
   const ageRaw = $("age").value.trim(), amtRaw = $("amt").value.trim();
@@ -183,8 +195,10 @@ function show(r) {
 $("calc").addEventListener("submit", e => {
   e.preventDefault();
   const r = compute(), err = $("err");
-  if (r.err) { err.textContent = r.err; err.classList.add("on"); $("result").classList.remove("on"); last = null; return; }
+  step("Calc5_CalculateClicked");
+  if (r.err) { step("CalcError_" + (r.err.indexOf("insurer") > -1 ? "Insurer" : r.err.indexOf("age") > -1 ? "Age" : "Amount")); err.textContent = r.err; err.classList.add("on"); $("result").classList.remove("on"); last = null; return; }
   err.classList.remove("on"); last = r; show(r);
+  step("Calc6_ResultShown", { saving_found: r.diff >= 1 ? "yes" : "no" });
 });
 ["insurer", "age", "amt", "per"].forEach(id => $(id).addEventListener("input", () => { if (last) { $("result").classList.remove("on"); last = null; } }));
 
@@ -193,7 +207,7 @@ function cleanPhone(p) { return p.replace(/[^0-9]/g, "").replace(/^65(?=[3689]\d
 $("lead").addEventListener("submit", async e => {
   e.preventDefault();
   const le = $("lerr"); le.classList.remove("on");
-  const fail = m => { le.textContent = m; le.classList.add("on"); };
+  const fail = m => { step("Calc8_ContactError"); le.textContent = m; le.classList.add("on"); };
   if (!last) return fail("Please calculate your estimate first.");
   const name = $("name").value.trim(), phone = cleanPhone($("phone").value);
   if (name.length < 2) return fail("Please enter your name.");
