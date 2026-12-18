@@ -54,6 +54,9 @@ footer{margin-top:22px;font-size:12px;color:var(--muted);line-height:1.55}
 footer p+p{margin-top:8px}
 @media (min-width:600px){h1{font-size:30px}}
 #lead{margin-top:8px}
+.btn.wa{background:#25D366;box-shadow:0 4px 10px rgba(37,211,102,.35);text-align:center;text-decoration:none;margin-top:14px}
+.btn.wa:hover{background:#1EBE5A}
+.or{text-align:center;font-size:13px;color:var(--muted);margin-top:14px}
 </style>
 <!-- Meta Pixel -->
 <script>
@@ -105,7 +108,9 @@ fbq('track','PageView');
 
   <div class="card" id="leadcard">
     <h2 id="lead-h">Want the details?</h2>
-    <p style="font-size:15px">Leave your name and mobile number and we'll contact you to go through the details. No obligation.</p>
+    <p style="font-size:15px" id="lead-p">This estimate compares cash premiums only. Want a free side-by-side of the benefits and what you'd pay when you claim? Tap below and we'll send it to you on WhatsApp. No obligation.</p>
+    <a class="btn wa" id="wa-btn" href="#" target="_blank" rel="noopener">WhatsApp me the details</a>
+    <p class="or">or leave your number and we'll call you</p>
     <form id="lead" novalidate autocomplete="on">
       <label for="name">Your name</label>
       <input id="name" type="text" autocomplete="name" maxlength="60">
@@ -153,6 +158,20 @@ $("insurer").addEventListener("change", () => { if ($("insurer").value) step("Ca
 $("age").addEventListener("change", () => { if ($("age").value.trim()) step("Calc3_AgeEntered"); });
 $("amt").addEventListener("change", () => { if ($("amt").value.trim()) step("Calc4_AmountEntered"); });
 ["name", "phone"].forEach(id => $(id).addEventListener("focus", () => step("Calc7_ContactStarted"), { once: true }));
+function band(d) { return d < 1 ? "NoSaving" : d < 500 ? "Under500" : d < 1000 ? "500to1000" : d < 2000 ? "1000to2000" : "Over2000"; }
+function waHref(r) {
+  const msg = "Hi, I used the hospital plan calculator and would like the details.\n" +
+    "Insurer: " + r.insurer + "\nAge: " + r.age + "\n" +
+    "I pay now: " + sgd(r.perYear) + " a year\n" +
+    "Lower-cost option (estimate): " + sgd(r.option) + " a year\n" +
+    "Estimated saving: " + (r.diff >= 1 ? sgd(r.diff) + " a year (about " + sgd(r.diff / 12) + " a month)" : "no cash saving found");
+  return "https://wa.me/" + CONFIG.WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg);
+}
+$("wa-btn").addEventListener("click", e => {
+  if (!last) { e.preventDefault(); return; }
+  step("WhatsApp_" + band(last.diff));
+  try { if (window.fbq) fbq("track", "Contact", { content_name: "Hospital Plan Calculator", saving_band: band(last.diff) }); } catch (x) {}
+});
 
 
 function compute() {
@@ -199,6 +218,8 @@ $("calc").addEventListener("submit", e => {
   if (r.err) { step("CalcError_" + (r.err.indexOf("insurer") > -1 ? "Insurer" : r.err.indexOf("age") > -1 ? "Age" : "Amount")); err.textContent = r.err; err.classList.add("on"); $("result").classList.remove("on"); last = null; return; }
   err.classList.remove("on"); last = r; show(r);
   step("Calc6_ResultShown", { saving_found: r.diff >= 1 ? "yes" : "no" });
+  step("Result_" + band(r.diff));
+  $("wa-btn").href = waHref(r);
 });
 ["insurer", "age", "amt", "per"].forEach(id => $(id).addEventListener("input", () => { if (last) { $("result").classList.remove("on"); last = null; } }));
 
@@ -229,6 +250,7 @@ $("lead").addEventListener("submit", async e => {
     if (CONFIG.LEAD_ENDPOINT) {
       await fetch(CONFIG.LEAD_ENDPOINT, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(lead) });
       if (window.fbq) fbq("track", "Lead", { content_name: "Hospital Plan Calculator" });
+      step("Submitted_" + band(last.diff));
     } else if (CONFIG.WHATSAPP_NUMBER) {
       const msg = "Hi, I used the hospital plan calculator and would like to learn more.\n" +
         "Name: " + lead.name + "\nMobile: " + lead.phone + "\nBest time: " + lead.bestTime + "\n" +
